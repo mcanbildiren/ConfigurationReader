@@ -1,0 +1,31 @@
+# Build stage
+FROM mcr.microsoft.com/dotnet/sdk:5.0 AS build
+WORKDIR /src
+
+# Copy project files
+COPY ["samples/SampleConsoleApp/SampleConsoleApp.csproj", "SampleConsoleApp/"]
+COPY ["src/ConfigurationReader.Core/ConfigurationReader.Core.csproj", "ConfigurationReader.Core/"]
+
+# Restore dependencies
+RUN dotnet restore "SampleConsoleApp/SampleConsoleApp.csproj"
+
+# Copy source code
+COPY samples/SampleConsoleApp/ SampleConsoleApp/
+COPY src/ConfigurationReader.Core/ ConfigurationReader.Core/
+
+# Build
+WORKDIR /src/SampleConsoleApp
+RUN dotnet build "SampleConsoleApp.csproj" -c Release -o /app/build
+
+# Publish stage
+FROM build AS publish
+RUN dotnet publish "SampleConsoleApp.csproj" -c Release -o /app/publish
+
+# Runtime stage
+FROM mcr.microsoft.com/dotnet/runtime:5.0 AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+
+# Keep container running to demonstrate periodic refresh
+ENTRYPOINT ["dotnet", "SampleConsoleApp.dll"]
+

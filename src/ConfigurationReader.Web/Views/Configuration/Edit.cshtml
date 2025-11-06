@@ -1,0 +1,85 @@
+@model ConfigurationItemViewModel
+
+@{
+    ViewData["Title"] = "Configuration Düzenle";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0">
+                    <i class="bi bi-pencil"></i> Configuration Düzenle
+                </h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CreatedAt" />
+                    
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ApplicationName" class="form-label"></label>
+                        <input asp-for="ApplicationName" class="form-control" placeholder="örn: SERVICE-A, WEB-API" />
+                        <span asp-validation-for="ApplicationName" class="text-danger"></span>
+                        <small class="form-text text-muted">Bu configuration'ı kullanacak uygulamanın adı</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" placeholder="örn: SiteName, MaxConnections" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                        <small class="form-text text-muted">Benzersiz configuration anahtar adı</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Value" class="form-label"></label>
+                        <input asp-for="Value" class="form-control" placeholder="Configuration değeri" />
+                        <span asp-validation-for="Value" class="text-danger"></span>
+                        <small class="form-text text-muted">Değer seçilen tipe göre dönüştürülecek</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Type" class="form-label"></label>
+                        <select asp-for="Type" class="form-select">
+                            <option value="string">String</option>
+                            <option value="int">Integer</option>
+                            <option value="double">Double</option>
+                            <option value="boolean">Boolean</option>
+                        </select>
+                        <span asp-validation-for="Type" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                        <span asp-validation-for="IsActive" class="text-danger"></span>
+                        <small class="form-text text-muted d-block">Sadece aktif configuration'lar kütüphane tarafından döndürülür</small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <small>
+                            <strong>Oluşturulma:</strong> @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss") UTC<br />
+                            <strong>Son Güncelleme:</strong> @Model.UpdatedAt.ToString("yyyy-MM-dd HH:mm:ss") UTC
+                        </small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> İptal
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-circle"></i> Configuration Güncelle
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
